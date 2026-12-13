@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07050e">
+  <title>VORTEX CORE // EvoWars Lab & Scripts</title>
+  <style>
+    :root{
+      --bg:#07050e;
+      --panel:#0e0b18;
+      --panel2:#151024;
+      --purple:#a855f7;
+      --violet:#7e22ce;
+      --pink:#ec4899;
+      --cyan:#22d3ee;
+      --red:#f43f5e;
+      --green:#4ade80;
+      --text:#f5f0ff;
+      --muted:#9f96b8;
+      --line:#2b1f3f;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(168,85,247,.26), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(244,63,94,.12), transparent 35%),
+        radial-gradient(circle at 15% 30%, rgba(34,211,238,.10), transparent 35%),
+        linear-gradient(180deg, #07050e 0%, #05040a 100%);
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        linear-gradient(rgba(168,85,247,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168,85,247,.045) 1px, transparent 1px);
+      background-size:32px 32px;
+      z-index:0;
+    }
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1100px,92%);margin:auto;position:relative;z-index:1}
+
+    header{
+      position:sticky;top:0;z-index:20;
+      background:rgba(7,5,14,.82);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(168,85,247,.22);
+    }
+    nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:2px;font-size:15px}
+    .mark{
+      width:40px;height:40px;border-radius:10px;
+      border:1px solid rgba(168,85,247,.65);
+      background:linear-gradient(135deg, rgba(168,85,247,.22), rgba(244,63,94,.14));
+      display:grid;place-items:center;
+      color:#f3d9ff;font-weight:900;
+      box-shadow:0 0 20px rgba(168,85,247,.35), inset 0 0 12px rgba(34,211,238,.15);
+    }
+    .status-pill{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:4px 10px;border-radius:999px;font-size:11px;
+      border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.08);color:#a5f3fc;
+    }
+    .dot{
+      width:7px;height:7px;border-radius:50%;background:#22d3ee;
+      box-shadow:0 0 10px #22d3ee;animation:pulse 1.8s infinite;
+    }
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+    .links{display:flex;gap:20px;color:var(--muted);font-size:13px}
+    .links a:hover{color:#fff;text-shadow:0 0 10px rgba(168,85,247,.7)}
+
+    .hero{text-align:center;padding:86px 0 64px}
+    .eyebrow{
+      display:inline-block;padding:6px 14px;border-radius:999px;
+      border:1px solid rgba(244,63,94,.38);background:rgba(244,63,94,.08);
+      color:#fda4af;letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:700;
+    }
+    h1{
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      font-size:clamp(44px,8vw,82px);line-height:1.02;margin:18px 0 14px;
+      font-weight:900;letter-spacing:3px;
+      background:linear-gradient(95deg, #ffffff 0%, #e9d5ff 38%, #c084fc 65%, #fb7185 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      filter:drop-shadow(0 0 24px rgba(168,85,247,.28));
+    }
+    .hero p{max-width:680px;margin:0 auto 28px;color:var(--muted);font-size:15px}
+
+    .terminal{
+      max-width:760px;margin:0 auto 28px;text-align:left;
+      background:rgba(10,8,18,.94);border:1px solid var(--line);border-radius:14px;
+      overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(168,85,247,.12);
+    }
+    .term-top{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:9px 14px;background:#141022;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);
+    }
+    .term-dots{display:flex;gap:6px}
+    .term-dots span{width:10px;height:10px;border-radius:50%}
+    .term-dots span:nth-child(1){background:#f43f5e}
+    .term-dots span:nth-child(2){background:#eab308}
+    .term-dots span:nth-child(3){background:#22c55e}
+    .term-body{padding:14px 16px;font-size:13px;color:#dfd7f5}
+    .prompt{color:#c084fc}.cmd{color:#67e8f9;word-break:break-word}.ok{color:var(--green)}.off{color:#fda4af}
+
+    .switches{
+      display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;
+      border-top:1px dashed rgba(168,85,247,.25);
+    }
+    .chip{
+      border:1px solid var(--line);background:#141022;color:var(--muted);
+      border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit;
+      cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;
+    }
+    .chip.on{
+      border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.12);color:#cffafe;
+    }
+    .chip .state{font-size:10px;font-weight:800;letter-spacing:.6px}
+
+    .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    .btn{
+      padding:12px 20px;border-radius:11px;border:1px solid var(--line);
+      background:rgba(21,16,36,.85);color:var(--text);font-weight:700;font-size:13px;
+      font-family:inherit;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:.2s;
+    }
+    .primary{
+      background:linear-gradient(115deg, #7e22ce, #c026d3 55%, #e11d48);
+      border:0;box-shadow:0 10px 30px rgba(192,38,211,.32);
+    }
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+
+    section{padding:52px 0}
+    .section-head{text-align:center;margin-bottom:28px}
+    .section-head h2{
+      font-family:Inter,Segoe UI,Arial,sans-serif;
+      font-size:30px;margin:0 0 6px;letter-spacing:.5px;
+    }
+    .section-head p{margin:0;color:var(--muted);font-size:14px}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{
+      position:relative;
+      background:linear-gradient(155deg, rgba(22,17,38,.92), rgba(11,9,18,.96));
+      border:1px solid var(--line);border-radius:16px;padding:22px;
+      transition:.22s;
+    }
+    .card:hover{
+      border-color:rgba(192,132,252,.55);
+      box-shadow:0 12px 32px rgba(126,34,206,.18);
+    }
+    .code-tag{
+      font-size:11px;color:#c084fc;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;display:block;
+    }
+    .card h3{font-family:Inter,Segoe UI,Arial,sans-serif;margin:0 0 8px;font-size:18px}
+    .card p{margin:0;color:var(--muted);font-size:13.5px}
+
+    .wide{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;align-items:stretch}
+    .module-row{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      padding:14px 12px;border-bottom:1px solid rgba(43,31,63,.85);
+      border-radius:10px;cursor:pointer;transition:.15s;
+    }
+    .module-row:hover{background:rgba(168,85,247,.08)}
+    .module-row.selected{background:rgba(34,211,238,.08);outline:1px solid rgba(34,211,238,.35)}
+    .module-row:last-child{border-bottom:0}
+    .module-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+    .badge{
+      padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:1px;
+      border:1px solid rgba(192,132,252,.45);color:#e9d5ff;background:rgba(168,85,247,.14);white-space:nowrap;
+    }
+    .badge.warn{border-color:rgba(244,63,94,.45);color:#fda4af;background:rgba(244,63,94,.12)}
+    .badge.live{border-color:rgba(34,211,238,.45);color:#a5f3fc;background:rgba(34,211,238,.12)}
+
+    .warn-box{
+      border-left:3px solid var(--red);padding:12px 14px;
+      background:rgba(244,63,94,.08);border-radius:0 10px 10px 0;
+      color:#fecdd3;font-size:12.5px;margin-top:12px;
+    }
+
+    .join-box{text-align:center;padding:34px 24px}
+    .join-box p{max-width:520px;margin:0 auto 20px;color:var(--muted);font-size:14px}
+
+    footer{
+      border-top:1px solid rgba(168,85,247,.16);padding:26px 0;
+      color:var(--muted);font-size:12.5px;text-align:center;
+    }
+
+    .toast{
+      position:fixed;right:18px;bottom:18px;z-index:50;
+      padding:10px 14px;border-radius:10px;font-size:12.5px;
+      background:#151024;border:1px solid rgba(34,211,238,.5);color:#cffafe;
+      box-shadow:0 10px 25px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);
+      transition:.2s;pointer-events:none;
+    }
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    @media(max-width:820px){
+      .grid,.wide{grid-template-columns:1fr}
+      .links{gap:12px;font-size:12px}
+      .status-pill{display:none}
+    }
+    @media(max-width:460px){
+      nav{height:auto;padding:12px 0;flex-direction:column;align-items:flex-start}
+      .links{flex-wrap:wrap}
+      .hero{padding:64px 0 48px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <span class="mark">VC</span>
+        <span>VORTEX // CORE</span>
+        <span class="status-pill"><span class="dot"></span>LAB ONLINE</span>
+      </a>
+      <div class="links">
+        <a href="#modules">Modules</a>
+        <a href="#payloads">Scripts</a>
+        <a href="#logs">Logs</a>
+        <a href="#access">Access</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="eyebrow">EvoWars • Script Lab &amp; Telemetry</span>
+    <h1>VORTEX CORE</h1>
+    <p>Không gian thử nghiệm script, phân tích hành vi combat, tinh chỉnh hitbox/radar và chia sẻ bản build do cộng đồng Vortex Core phát triển.</p>
+
+    <div class="terminal">
+      <div class="term-top">
+        <div class="term-dots"><span></span><span></span><span></span></div>
+        <span>vortex@evowars-lab:~/core</span>
+        <span style="color:#c084fc">v2.6-dev</span>
+      </div>
+      <div class="term-body">
+        <div><span class="prompt">$</span> <span class="cmd" id="liveCmd">init vortex-core --modules=radar-hud,combat-sim,safety-guard --guard=active</span></div>
+        <div id="termLine1"><span class="ok">[OK]</span> Attached telemetry hook &amp; overlay profiler</div>
+        <div id="termLine2"><span class="ok">[OK]</span> Loaded modules: <span style="color:#e9d5ff" id="activeList">radar-hud, combat-sim, safety-guard</span></div>
+
+        <div class="switches" aria-label="Bật tắt module nhanh">
+          <button class="chip on" type="button" data-mod="radar-hud"><span class="state">[ON]</span> radar-hud</button>
+          <button class="chip on" type="button" data-mod="combat-sim"><span class="state">[ON]</span> combat-sim</button>
+          <button class="chip on" type="button" data-mod="safety-guard"><span class="state">[ON]</span> safety-guard</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a class="btn primary" href="https://discord.gg/m9PBS8UPj" target="_blank" rel="noopener noreferrer">Join Vortex Discord</a>
+      <button class="btn" type="button" id="copyCmdBtn">Copy Init Command</button>
+      <a class="btn" href="#payloads">Xem danh sách module</a>
+    </div>
+  </div>
+
+  <section id="modules">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Core Architecture</h2>
+        <p>Phân tách rõ từng lớp để dễ test, dễ bật/tắt và hạn chế lỗi vặt.</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="code-tag">// 01 • OVERLAY &amp; RADAR</span>
+          <h3>Visual &amp; Hitbox HUD</h3>
+          <p>Hiển thị vùng tầm đánh, vòng đo khoảng cách và thông số trạng thái trực quan để căn góc và phản xạ chuẩn hơn.</p>
+        </article>
+        <article class="card">
+          <span class="code-tag">// 02 • AUTOMATION LAB</span>
+          <h3>Combat &amp; Path Logic</h3>
+          <p>Thử nghiệm nhịp ra đòn, né hướng nguy hiểm, giữ khoảng cách và kiểm soát hành vi theo từng tình huống.</p>
+        </article>
+        <article class="card">
+          <span class="code-tag">// 03 • STABILITY GUARD</span>
+          <h3>Rate-Limit &amp; Kill-Switch</h3>
+          <p>Thêm độ trễ ngẫu nhiên, giới hạn tần suất thao tác và nút ngắt khẩn cấp để dọn timer/listener sạch sẽ khi cần.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="payloads">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Active Modules</h2>
+        <p>Bấm vào từng dòng để chọn module và copy tên hoặc lệnh nhanh.</p>
+      </div>
+      <div class="wide">
+        <div class="card" id="moduleList">
+          <div class="module-row selected" data-file="vortex-hud.user.js" data-mod="radar-hud">
+            <div>
+              <strong>vortex-hud.user.js</strong>
+              <small>Hiển thị vòng bán kính, trạng thái module và phím tắt điều khiển</small>
+            </div>
+            <span class="badge live">TESTING</span>
+          </div>
+          <div class="module-row" data-file="combat-simulator.js" data-mod="combat-sim">
+            <div>
+              <strong>combat-simulator.js</strong>
+              <small>Kiểm thử phản xạ, căn tầm kiếm và logic di chuyển trên bản nháp</small>
+            </div>
+            <span class="badge">BUILD</span>
+          </div>
+          <div class="module-row" data-file="session-guard.js" data-mod="safety-guard">
+            <div>
+              <strong>session-guard.js</strong>
+              <small>Giảm giật xung đột sự kiện, kiểm soát nhịp thao tác và reset nhanh</small>
+            </div>
+            <span class="badge warn">EXPERIMENTAL</span>
+          </div>
+        </div>
+
+        <aside class="card">
+          <span class="code-tag">// SELECTED TARGET</span>
+          <h3 id="selectedTitle" style="margin-bottom:6px">vortex-hud.user.js</h3>
+          <p id="selectedDesc">Hiển thị vòng bán kính, trạng thái module và phím tắt điều khiển.</p>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" type="button" id="copyModuleBtn">Copy Module Name</button>
+          </div>
+          <div class="warn-box">
+            Chỉ chạy mã nguồn bạn tự kiểm tra hoặc nhận từ nguồn tin cậy trong cộng đồng. Không chia sẻ thông tin đăng nhập.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="logs">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Build Logs</h2>
+        <p>Nhật ký cập nhật gần nhất của dự án.</p>
+      </div>
+      <div class="card">
+        <span class="code-tag" style="color:#22d3ee">[LOG #02] INTERACTIVE &amp; DISCORD LINK</span>
+        <h3 style="margin-bottom:6px">Đã nối link Discord Vortex Core &amp; bật/tắt module trực tiếp</h3>
+        <p>Nút tham gia cộng đồng đã trỏ tới <code style="color:#e9d5ff">https://discord.gg/m9PBS8UPj</code>. Bạn có thể bấm từng module ở trên để bật/tắt trong terminal và copy lệnh nhanh.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="access">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Community Access</h2>
+        <p>Nhận bản cập nhật mới, báo lỗi và trao đổi cấu hình cùng thành viên.</p>
+      </div>
+      <div class="card join-box">
+        <div class="mark" style="margin:0 auto 14px;width:54px;height:54px;font-size:18px">VC</div>
+        <h3 style="margin-bottom:8px">Kết nối với Vortex Core</h3>
+        <p>Vào máy chủ Discord chính thức của nhóm để nhận build mới, trao đổi cấu hình và test cùng anh em.</p>
+        <a class="btn primary" href="https://discord.gg/m9PBS8UPj" target="_blank" rel="noopener noreferrer">Join Vortex Discord</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    VORTEX CORE LAB · Fan-made community page · Not affiliated with EvoWars.io
+  </div>
+</footer>
+
+<div class="toast" id="toast">Đã copy vào clipboard!</div>
+
+<script>
+  const chips = Array.from(document.querySelectorAll('.chip'));
+  const liveCmd = document.getElementById('liveCmd');
+  const activeList = document.getElementById('activeList');
+  const termLine1 = document.getElementById('termLine1');
+  const toast = document.getElementById('toast');
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window.__t);
+    window.__t = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function getEnabledModules() {
+    return chips.filter(c => c.classList.contains('on')).map(c => c.dataset.mod);
+  }
+
+  function syncTerminal(lastToggled, isOn) {
+    const enabled = getEnabledModules();
+    const guardFlag = enabled.includes('safety-guard') ? 'active' : 'off';
+    const modArg = enabled.length ? enabled.join(',') : 'none';
+    liveCmd.textContent = `init vortex-core --modules=${modArg} --guard=${guardFlag}`;
+    activeList.textContent = enabled.length ? enabled.join(', ') : '(none)';
+
+    if (lastToggled) {
+      termLine1.innerHTML = isOn
+        ? `<span class="ok">[OK]</span> Enabled module <span style="color:#67e8f9">${lastToggled}</span>`
+        : `<span class="off">[OFF]</span> Disabled module <span style="color:#fda4af">${lastToggled}</span>`;
+    }
+  }
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const nextOn = !chip.classList.contains('on');
+      chip.classList.toggle('on', nextOn);
+      const stateEl = chip.querySelector('.state');
+      if (stateEl) stateEl.textContent = nextOn ? '[ON]' : '[OFF]';
+      syncTerminal(chip.dataset.mod, nextOn);
+    });
+  });
+
+  document.getElementById('copyCmdBtn').addEventListener('click', async () => {
+    const text = liveCmd.textContent.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Đã copy: ' + text);
+    } catch {
+      showToast('Command: ' + text);
+    }
+  });
+
+  const rows = Array.from(document.querySelectorAll('.module-row'));
+  const selectedTitle = document.getElementById('selectedTitle');
+  const selectedDesc = document.getElementById('selectedDesc');
+  let currentFile = 'vortex-hud.user.js';
+
+  rows.forEach(row => {
+    row.addEventListener('click', () => {
+      rows.forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+      currentFile = row.dataset.file;
+      selectedTitle.textContent = currentFile;
+      const smallText = row.querySelector('small')?.textContent || '';
+      selectedDesc.textContent = smallText + '.';
+    });
+  });
+
+  document.getElementById('copyModuleBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(currentFile);
+      showToast('Đã copy tên module: ' + currentFile);
+    } catch {
+      showToast('Module: ' + currentFile);
+    }
+  });
+
+  syncTerminal();
+</script>
+</body>
+</html>
